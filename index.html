@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dose Calc</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dose Calc">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23164B60'/%3E%3Ctext x='50' y='62' font-size='44' text-anchor='middle' fill='%23EAF4F4' font-family='-apple-system,Helvetica' font-weight='600'%3EDx%3C/text%3E%3C/svg%3E">
+
+<style>
+  :root{
+    --ink:#0F2A33; --paper:#EAF4F4; --deep:#164B60;
+    --teal:#2E8B8B; --line:#CBDEDE; --muted:#5C7A80;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  body{display:flex;flex-direction:column;min-height:100vh;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);}
+  header{padding:22px 20px 14px;display:flex;align-items:baseline;justify-content:space-between;
+    max-width:480px;width:100%;margin:0 auto;}
+  header h1{font-size:22px;font-weight:650;letter-spacing:-0.01em;margin:0;}
+  header .unit{font-size:12px;color:var(--muted);font-weight:500;}
+  main{flex:1;padding:0 20px 24px;display:flex;flex-direction:column;gap:16px;
+    max-width:480px;width:100%;margin:0 auto;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;}
+  .card-title{font-size:11.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 14px;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .row + .row{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+  label{font-size:15px;color:var(--ink);font-weight:500;display:block;}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  input[type=number]{width:104px;font-size:22px;font-weight:600;text-align:right;
+    border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);
+    color:var(--deep);outline:none;font-family:inherit;-moz-appearance:textfield;}
+  input[type=number]:focus{border-color:var(--teal);}
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  input[type=number]::placeholder{color:#B9CBCB;font-weight:500;}
+  .result-card{background:var(--deep);color:#fff;border-radius:20px;padding:22px 20px;}
+  .result-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;}
+  .result-row + .result-row{border-top:1px solid rgba(255,255,255,0.14);}
+  .result-label{font-size:14px;color:#B9D6D6;font-weight:500;}
+  .result-value{font-size:20px;font-weight:700;}
+  .total-row{margin-top:6px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.22);
+    display:flex;align-items:baseline;justify-content:space-between;}
+  .total-label{font-size:15px;font-weight:600;}
+  .total-value{font-size:38px;font-weight:750;color:#F2C185;letter-spacing:-0.02em;}
+  .total-unit{font-size:16px;font-weight:600;color:#F2C185;margin-left:4px;}
+  .notice{font-size:12.5px;line-height:1.5;color:var(--muted);background:#DDEDEC;
+    border-radius:12px;padding:12px 14px;}
+  .offline{font-size:11.5px;text-align:center;color:var(--muted);min-height:14px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Dose Calc</h1>
+  <span class="unit">units</span>
+</header>
+
+<main>
+
+  <div class="card">
+    <div class="row">
+      <div><label for="carbs">Carbs</label><div class="sub">grams in this meal</div></div>
+      <input id="carbs" type="number" inputmode="decimal" placeholder="0" min="0">
+    </div>
+    <div class="row">
+      <div><label for="bg">Current BG</label><div class="sub">most recent reading</div></div>
+      <input id="bg" type="number" inputmode="decimal" placeholder="0" min="0">
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Your ratios — tap a number to change it</p>
+    <div class="row">
+      <div><label for="icrInput">ICR</label><div class="sub">grams of carbs per unit</div></div>
+      <input id="icrInput" type="number" inputmode="decimal" min="1" value="20">
+    </div>
+    <div class="row">
+      <div><label for="cfInput">CF</label><div class="sub">mg/dL per unit</div></div>
+      <input id="cfInput" type="number" inputmode="decimal" min="1" value="75">
+    </div>
+    <div class="row">
+      <div><label for="targetInput">Target BG</label><div class="sub">correction aims for this</div></div>
+      <input id="targetInput" type="number" inputmode="decimal" min="1" value="120">
+    </div>
+  </div>
+
+  <div class="result-card">
+    <div class="result-row">
+      <span class="result-label">Meal insulin</span>
+      <span class="result-value" id="insulinOut">0 u</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Correction insulin</span>
+      <span class="result-value" id="cfOut">0 u</span>
+    </div>
+    <div class="total-row">
+      <span class="total-label">Total dose</span>
+      <span><span class="total-value" id="totalOut">0</span><span class="total-unit">u</span></span>
+    </div>
+  </div>
+
+  <div class="notice">
+    Not medical advice. Confirm the formula and every ratio with your doctor or diabetes care team before using this to dose.
+  </div>
+  <div class="offline" id="offlineNote">Ready to use offline</div>
+
+</main>
+
+<script>
+  var KEY = 'doseCalcSettings';
+
+  var carbsEl  = document.getElementById('carbs');
+  var bgEl     = document.getElementById('bg');
+  var icrEl    = document.getElementById('icrInput');
+  var cfEl     = document.getElementById('cfInput');
+  var targetEl = document.getElementById('targetInput');
+
+  var insulinOut = document.getElementById('insulinOut');
+  var cfOut      = document.getElementById('cfOut');
+  var totalOut   = document.getElementById('totalOut');
+
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s.icr > 0)    icrEl.value    = s.icr;
+      if(s.cf > 0)     cfEl.value     = s.cf;
+      if(s.target > 0) targetEl.value = s.target;
+    }
+  }catch(e){}
+
+  function num(el){
+    var v = parseFloat(el.value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function calcInsulin(carbs, icr){
+    if(icr <= 0 || carbs <= 0) return 0;
+    return Math.ceil(carbs / icr);
+  }
+
+  function calcCorrection(bg, target, cf){
+    if(cf <= 0) return 0;
+    var raw = (bg - target) / cf;
+    if(raw < 0.5) return 0;
+    return Math.ceil(raw);
+  }
+
+  var lastSaved = '';
+
+  function recalc(){
+    var icr = num(icrEl), cf = num(cfEl), target = num(targetEl);
+    var meal = calcInsulin(num(carbsEl), icr);
+    var correction = calcCorrection(num(bgEl), target, cf);
+
+    insulinOut.textContent = meal + ' u';
+    cfOut.textContent      = correction + ' u';
+    totalOut.textContent   = (meal + correction);
+
+    var snap = icr + '|' + cf + '|' + target;
+    if(snap !== lastSaved && icr > 0 && cf > 0 && target > 0){
+      lastSaved = snap;
+      try{
+        localStorage.setItem(KEY, JSON.stringify({icr:icr, cf:cf, target:target}));
+      }catch(e){}
+    }
+  }
+
+  var fields = [carbsEl, bgEl, icrEl, cfEl, targetEl];
+  var events = ['input','keyup','change','blur'];
+  for(var i=0;i<fields.length;i++){
+    for(var j=0;j<events.length;j++){
+      fields[i].addEventListener(events[j], recalc);
+    }
+  }
+  recalc();
+
+  // Register the service worker so the page keeps working with no signal.
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){
+        document.getElementById('offlineNote').textContent =
+          'Offline mode unavailable — needs a connection';
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
